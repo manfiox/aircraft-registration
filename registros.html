@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registros de Aeronaves</title>
+    <link rel="icon" type="image/png" href="public/logoicone.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="public/Logonav.png" alt="AeroRegistry" width="130" height="130">
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="registros.html" class="active">Registros</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <div class="header-content">
+                <div>
+                    <h1>Registros de Aeronaves</h1>
+                    <p>Gerencie o cadastro completo de aeronaves</p>
+                </div>
+                <button class="btn btn-primary add-aircraft-btn" onclick="openAddModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Nova Aeronave
+                </button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="aircraft-table" id="aircraftTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Prefixo</th>
+                        <th>Modelo</th>
+                        <th>Tripulação</th>
+                        <th>Data Fabricação</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Dados serão inseridos via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal de Visualização -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalhes da Aeronave</h2>
+                <span class="close" onclick="closeViewModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="viewModalBody">
+                <!-- Conteúdo será inserido via JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeViewModal()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Nova Aeronave -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nova Aeronave</h2>
+                <span class="close" onclick="closeAddModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addForm" onsubmit="saveNewAircraft(event)">
+                    <div class="form-group">
+                        <label for="addPrefixo">Prefixo:</label>
+                        <input type="text" id="addPrefixo" maxlength="6" required placeholder="PT-ABC" pattern="PT-[A-Z]{3}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="addModelo">Modelo:</label>
+                        <input type="text" id="addModelo" maxlength="30" required placeholder="Ex: Boeing 737-800">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="addTripulacao">Tripulação:</label>
+                        <input type="number" id="addTripulacao" min="10" max="900" required placeholder="Número de tripulantes">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="addDataFab">Data de Fabricação:</label>
+                        <input type="date" id="addDataFab" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="addStatus">Status:</label>
+                        <select id="addStatus" required>
+                            <option value="operacional" selected>Operacional</option>
+                            <option value="inativa">Inativa</option>
+                            <option value="manutencao">Manutenção</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="addFoto">Foto da Aeronave:</label>
+                        <div class="image-upload-container">
+                            <div class="upload-area" id="uploadArea" onclick="document.getElementById('addFoto').click()">
+                                <div class="upload-icon">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                        <circle cx="9" cy="9" r="2"/>
+                                        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                                    </svg>
+                                </div>
+                                <div class="upload-text">
+                                    <p><strong>Clique para selecionar uma imagem</strong></p>
+                                    <p>ou arraste e solte aqui</p>
+                                    <small>PNG, JPG, JPEG até 5MB</small>
+                                </div>
+                            </div>
+                            <input type="file" id="addFoto" accept="image/*" style="display: none;" onchange="handleImageUpload(this, 'addPreview')">
+                            <div class="image-preview" id="addPreview" style="display: none;">
+                                <img id="addPreviewImg" src="" alt="Preview">
+                                <button type="button" class="remove-image" onclick="removeImage('add')">×</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Adicionar Aeronave
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Edição -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Alterar Aeronave</h2>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editForm" onsubmit="saveEdit(event)">
+                    <input type="hidden" id="editId">
+                    
+                    <div class="form-group">
+                        <label for="editPrefixo">Prefixo:</label>
+                        <input type="text" id="editPrefixo" maxlength="10" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editModelo">Modelo:</label>
+                        <input type="text" id="editModelo" maxlength="30" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editTripulacao">Tripulação:</label>
+                        <input type="number" id="editTripulacao" min="10" max="900" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editDataFab">Data de Fabricação:</label>
+                        <input type="date" id="editDataFab" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editStatus">Status:</label>
+                        <select id="editStatus" required>
+                            <option value="operacional">Operacional</option>
+                            <option value="inativa">Inativa</option>
+                            <option value="manutencao">Manutenção</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editFoto">Foto da Aeronave:</label>
+                        <div class="image-upload-container">
+                            <div class="upload-area" id="editUploadArea" onclick="document.getElementById('editFoto').click()">
+                                <div class="upload-icon">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                        <circle cx="9" cy="9" r="2"/>
+                                        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                                    </svg>
+                                </div>
+                                <div class="upload-text">
+                                    <p><strong>Clique para alterar a imagem</strong></p>
+                                    <p>ou arraste e solte aqui</p>
+                                    <small>PNG, JPG, JPEG até 5MB</small>
+                                </div>
+                            </div>
+                            <input type="file" id="editFoto" accept="image/*" style="display: none;" onchange="handleImageUpload(this, 'editPreview')">
+                            <div class="image-preview" id="editPreview" style="display: none;">
+                                <img id="editPreviewImg" src="" alt="Preview">
+                                <button type="button" class="remove-image" onclick="removeImage('edit')">×</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2025 AeroRegistry - Sistema de Registro de Aeronaves</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
